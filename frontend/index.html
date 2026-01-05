@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>
+  window.API_BASE = "http://127.0.0.1:8000"; // your backend URL
+ </script>
+
+  <title>Movie Tools Website</title>
+  <style>
+    :root{
+  --bg:#0b0b0b;
+  --panel:#141414;
+  --text:#f2f2f2;
+  --muted:#b9b9b9;
+  --accent:#ffd369;
+  --accent-2:#dd2476;
+  --border:#202020;
+}
+
+*{box-sizing:border-box}
+html,body{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Generic container to control width */
+.container{
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---- Header ---- */
+.site-header{
+  position: sticky; top:0; z-index:100;
+  backdrop-filter: saturate(160%) blur(8px);
+  background: rgba(10,10,10,0.6);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.nav-inner{
+  height: 72px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.brand{
+  display:flex; align-items:center; gap:12px; text-decoration:none;
+}
+.brand img{
+  height: 44px; width: 44px; border-radius: 10px; display:block;
+}
+.brand-name{
+  font-weight: 700; letter-spacing: 0.2px; color: var(--text); opacity:.9;
+}
+
+/* desktop nav */
+.nav-links{
+  display:flex; gap:28px; align-items:center;
+}
+.nav-links a{
+  color: #eaeaea; text-decoration:none; font-weight:600; letter-spacing:.2px;
+  padding: 10px 0; border-bottom: 2px solid transparent;
+  transition: color .25s ease,border-color .25s ease;
+}
+.nav-links a:hover{ color: var(--accent); border-bottom-color: var(--accent); }
+
+/* mobile toggle */
+.nav-toggle{
+  display:none; background:none; border:0; cursor:pointer; padding:8px; margin-left:auto;
+}
+.nav-toggle .bar{ display:block; width:22px; height:2px; background:#eee; margin:5px 0; transition:transform .2s ease,opacity .2s ease; }
+
+/* ---- Hero ---- */
+/* --- HERO TEXT STYLING --- */
+.improved-hero h1:first-of-type {
+  font-size: clamp(3.5rem, 7vw, 6rem);   /* Responsive big title */
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #ffd369;
+  margin-bottom: 0.4em;
+  text-shadow: 0 0 30px rgba(255, 211, 105, 0.4);
+}
+
+.improved-hero h1:nth-of-type(2) {
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+  color: #ffffff;
+  opacity: 0.95;
+  letter-spacing: 1.5px;
+  margin-bottom: 0.6em;
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+}
+
+.improved-hero p {
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  line-height: 1.5;
+  color: #e6e6e6;
+  opacity: 0.9;
+  max-width: 780px;
+  margin: 0 auto;
+  text-shadow: 0 0 16px rgba(0,0,0,0.6);
+}
+
+/* --- FORCE HERO CENTER FIX --- */
+.improved-hero {
+  position: relative;
+  height: 100vh; /* full viewport height */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* vertical center */
+  align-items: center;       /* horizontal center */
+  text-align: center;
+  background: url("https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=2000&q=80") center center / cover no-repeat;
+  margin: 0;
+  padding: 0;
+}
+
+.improved-hero .hero-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at center, rgba(0,0,0,0.25), rgba(0,0,0,0.85)),
+              linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.7));
+  z-index: 0;
+}
+
+.improved-hero .hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.improved-hero h1,
+.improved-hero p {
+  text-align: center;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hero-cta{ margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  height:44px; padding: 0 18px; border-radius:10px; font-weight:700; letter-spacing:.3px;
+  text-decoration:none; border:1px solid transparent; transition: transform .15s ease, background .2s ease, border-color .2s ease;
+}
+.btn:active{ transform: translateY(1px); }
+.btn-primary{ background: var(--accent); color:#111; }
+.btn-primary:hover{ background:#ffb347; }
+.btn-ghost{ background: transparent; color:#fff; border-color: rgba(255,255,255,.25); }
+.btn-ghost:hover{ border-color: #fff; }
+
+/* ---- Responsive nav ---- */
+@media (max-width: 960px){
+  .nav-toggle{ display:block; }
+  .nav-links{
+    position: absolute; top:72px; right:0; left:0;
+    display:none; flex-direction:column; gap:0;
+    background: rgba(12,12,12,.98); border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .nav-links a{ padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.06); }
+  .nav-links.open{ display:flex; }
+}
+
+/* ---- Tighter vertical rhythm for the rest of your cards/sections ---- */
+.container.grid-tight{ margin: 36px auto; gap: 24px; }
+.card{ border:1px solid var(--border); background: var(--panel); }
+.card h2{ letter-spacing:.8px; }
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background-color: #000;
+  border-bottom: 1px solid #222;
+}
+
+.logo img {
+  height: 90px;  /* smaller and balanced */
+  width: auto;
+  border-radius: 10px;
+}
+/* Card look to match the CHARACTER FEEDBACK block */
+.card{
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03);
+}
+
+/* Card title (same vibe as that big header) */
+.card h2{
+  margin: 0 0 14px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--text);
+}
+
+/* Vertical stack of roomy swatches inside the card */
+.palette-grid{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* Make each swatch fill the card width and feel like a pill */
+.swatch{
+  width: 100%;
+  height: 120px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Hex badge styling so it pops over any color */
+.hex{
+  background: rgba(0,0,0,.45);
+  padding: 6px 10px;
+  margin: 8px;
+  border-radius: 10px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 600;
+}
+
+/* Tighten details block inside card */
+.kvs{
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+}
+
+
+<script>
+  // Mobile nav toggle (no dependency)
+  (() => {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.nav-links');
+    if(!toggle || !nav) return;
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+</script>
+
+
+
+
+    /* Global styles */
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background-color: #0d0d0d;
+      color: #f0f0f0;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(0, 0, 0, 0.9);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .navbar h1 {
+      margin: 0;
+      font-size: 1.6em;
+      letter-spacing: 2px;
+      font-weight: bold;
+      color: #ffd369;
+    }
+    .nav-links {
+      display: flex;
+      gap: 25px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 600;
+      color: #f0f0f0;
+      letter-spacing: 1px;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover {
+      color: #ffd369;
+    }
+
+    /* Hero section (Shotdeck style banner) */
+    .hero {
+      background: url("https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+      height: 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-content h2 {
+      font-size: 2.5em;
+      margin: 0;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .hero-content p {
+      margin-top: 10px;
+      font-size: 1.2em;
+      opacity: 0.9;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 50px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px;
+    }
+
+    /* Cards (Shotdeck uses image-like panels instead of bordered cards) */
+    .card {
+      background: #1a1a1a;
+      padding: 30px;
+      border-radius: 10px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.5);
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.4em;
+      color: #ffd369;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .card p {
+      color: #ccc;
+      line-height: 1.6;
+    }
+    /* --- Emotion Detection: Make graphs bigger and better --- */
+#emotion-detection {
+  grid-column: 1 / -1;              /* full width on grid */
+  max-width: 1000px;
+  justify-self: center;
+  padding: 40px;
+  background: #141414;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+}
+
+#emotion-detection h2 {
+  font-size: 1.7em;
+  color: #ffd369;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+#emotion-detection p {
+  font-size: 1.05em;
+  color: #ddd;
+  margin-bottom: 15px;
+}
+
+/* Container holding the generated plots */
+#plotsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+/* Make each plot image card larger */
+#plotsContainer img {
+  width: 100%;
+  max-width: 480px;          /* bump from 420 → 480px */
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #fff;
+  padding: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Hover effect for better interactivity */
+#plotsContainer img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+/* For ultra-wide screens, let two big plots sit side by side */
+@media (min-width: 1400px) {
+  #plotsContainer img {
+    max-width: 520px;
+  }
+}
+
+
+    /* Buttons & inputs */
+    input[type="file"] {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      background: #111;
+      color: #f0f0f0;
+      border: 1px solid #333;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+      background: #ffd369;
+      color: #111;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #ffb347;
+    }
+    #downloadBtn {
+      display: none;
+      margin-left: 10px;
+      background: #dd2476;
+      color: white;
+    }
+    #downloadBtn:hover {
+      background: #ff4a8d;
+    }
+
+    /* Result box */
+    #result {
+      margin-top: 20px;
+      padding: 20px;
+      background: #111;
+      border-radius: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #333;
+    }
+    .line {
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #222;
+      border-left: 4px solid #ffd369;
+      font-size: 1.05em;
+      border-radius: 4px;
+    }
+
+    .suggestions {
+      margin-top: 20px;
+      display: grid;
+      gap: 15px;
+    }
+    .suggestion-card {
+  background: #181818;           /* darker background for contrast */
+  color: #f0f0f0;                /* default text color */
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 15px 18px;
+  margin-top: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.suggestion-card h3 {
+  margin: 0 0 6px 0;
+  color: #ffd369;                /* accent color for headings */
+  font-weight: 600;
+}
+
+.suggestion-card p {
+  color: #d0d0d0;                /* better contrast for body text */
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.suggestion-card p strong {
+  color: #f4b400;                /* golden yellow for scene labels */
+}
+
+    .error {
+      color: #ff7b7b;
+      background: #280000;
+      padding: 10px;
+      border-radius: 6px;
+    }
+
+    .muted {
+      color: #999;
+      font-size: 0.95em;
+    }
+    #character-feedback table {
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #141414;
+}
+#character-feedback th {
+  color: #ffd369;
+}
+#character-feedback td {
+  color: #eee;
+  line-height: 1.4;
+}
+:root{
+      --bg:#0b0b0b; --panel:#141414; --panel-2:#101010;
+      --text:#f2f2f2; --muted:#b9b9b9; --accent:#ffd369; --border:#222;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:radial-gradient(1200px 600px at 20% -10%, #161616 0%, #0b0b0b 55%) no-repeat, var(--bg);
+      color:var(--text); font:15px/1.6 system-ui, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    /* --- Header / Nav --- */
+    .nav{
+      position:sticky; top:0; z-index:20;
+      backdrop-filter:saturate(140%) blur(6px);
+      background:rgba(11,11,11,.8); border-bottom:1px solid var(--border);
+    }
+    .nav-inner{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 22px rgba(255,211,105,.6)}
+    .nav-right{margin-left:auto;color:var(--muted);font-size:13px}
+
+    /* --- Layout --- */
+    .container{max-width:1200px;margin:0 auto;padding:28px 20px 60px;display:grid;gap:22px}
+    .hero{
+      display:flex;justify-content:space-between;align-items:end;gap:18px;padding-bottom:8px
+    }
+    .h1{font-size:34px;font-weight:900;letter-spacing:.02em;margin:0}
+    .tagline{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
+    @media (max-width:1024px){ .grid{grid-template-columns:1fr} }
+
+    /* --- Cards --- */
+    .card{
+      background:linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border:1px solid var(--border); border-radius:20px; padding:22px;
+      box-shadow:0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03);
+    }
+    .card-title{margin:0 0 10px;font-size:22px;font-weight:800;letter-spacing:.04em}
+    .sub{color:var(--muted);font-size:13px;margin-top:8px}
+
+    /* --- Inputs / buttons --- */
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    input[type="file"]{
+      color:var(--text);background:#0f0f0f;border:1px solid var(--border);border-radius:10px;padding:10px;
+    }
+    textarea{
+      width:100%;height:360px;margin-top:14px;background:#0f0f0f;color:var(--text);
+      border:1px solid var(--border);border-radius:14px;padding:12px 14px;resize:vertical;
+      font-family:ui-monospace, Menlo, Consolas, monospace; line-height:1.5;
+    }
+    button{
+      background:var(--accent);color:#1a1a1a;border:none;border-radius:12px;padding:10px 16px;
+      font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(255,211,105,.35);
+      transition:transform .06s ease, box-shadow .2s ease;
+    }
+    button:active{transform:translateY(1px)}
+    .btn-ghost{
+      background:transparent;color:var(--text);border:1px solid var(--border);box-shadow:none;
+    }
+
+    /* --- Palette --- */
+    .palette-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:8px}
+    .swatch{
+      width:100%;height:120px;border-radius:16px;border:1px solid var(--border);
+      display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;
+      cursor:pointer;
+    }
+    .hex{
+      background:rgba(0,0,0,.45);padding:6px 10px;margin:10px;border-radius:10px;
+      font-family:ui-monospace, Menlo, Consolas, monospace;font-weight:700
+    }
+    .copied{
+      position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);
+      padding:4px 8px;border-radius:8px;font-size:12px;display:none
+    }
+
+    /* --- Details --- */
+    .kvs{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:14px}
+    code{background:#121212;border:1px solid var(--border);padding:2px 6px;border-radius:6px}
+
+    /* --- Footer --- */
+    .footer{max-width:1200px;margin:40px auto 0;padding:24px 20px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
+
+  </style>
+</head>
+<body>
+  
+  <!-- Navbar -->
+<!-- Header / Navbar -->
+<header class="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="Scriptify Home">
+      <img src="images/movieproj_logo.jpg" alt="Scriptify Logo" />
+      <span class="brand-name">Scriptify</span>
+    </a>
+
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+
+    <nav class="nav-links" role="navigation">
+      <a href="#script">Script Enhancement</a>
+      <a href="#script-analysis">Character Analysis</a>
+      <a href="#emotion-detection">Emotion Detection</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero improved-hero" id="top" aria-label="Intro">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1>SCRIPTIFY</h1>
+    <h1>Make your script cinematic</h1>
+    <p>Enhance dialogue, analyze characters, and detect emotions like never before.</p>
+    <div class="hero-cta">
+    </div>
+  </div>
+</section>
+
+
+  <!-- Content -->
+  <div class="container">
+    <div class="card" id="script">
+      <h2>Script Enhancement</h2>
+      <p>Upload a movie script or dialogue file and enhance grammar, clarity, and readability without changing the characters or flow.</p>
+      <input type="file" id="fileInput" accept=".txt">
+      <br>
+      <button id="uploadBtn">Enhance Dialogue</button>
+      <button id="downloadBtn">Download Script</button>
+      <div id="result"></div>
+    </div>
+
+    <!-- Location Suggestion Card (converted to file upload) -->
+    <div class="card" id="locations">
+      <h2>Film Location Suggestion</h2>
+      <p>Upload your movie script (.txt). We'll analyze scenes, moods and keywords and suggest Indian filming locations.</p>
+
+      <!-- Replaced textarea with file input -->
+      <input type="file" id="locFileInput" accept=".txt">
+      <div class="muted">Accepted: .txt script files. The file will be uploaded to the backend for analysis.</div>
+
+      <br>
+      <button id="locUploadBtn">Suggest Locations</button>
+
+      <div id="suggestions-container" class="suggestions"></div>
+    </div>
+
+        <!-- >>> Replace the Character Analysis card with this Script Analysis card -->
+    <div class="card" id="script-analysis">
+      <h2>Script Analysis</h2>
+      <p>Upload a .txt or .pdf script to get per-character sentiment, emotion, motivations and a downloadable CSV.</p>
+
+      <input type="file" id="analysisFile" accept=".txt,.pdf">
+      <button id="analyzeBtn">Analyze Script</button>
+      <div id="analysisResult" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" id="character-feedback" style="grid-column: 1 / -1; max-width: 1000px; justify-self: center;">
+  <h2>Character Feedback</h2>
+  <p>Upload your analyzed CSV (from Script Analysis) to get per-character feedback and download it as a report.</p>
+
+  <input type="file" id="feedbackFile" accept=".csv">
+  <button id="feedbackBtn">Generate Feedback</button>
+  <button id="downloadFeedbackBtn" style="display:none; background:#dd2476; color:white;">Download Feedback</button>
+
+  <div id="feedbackResult" style="margin-top:20px; overflow-x:auto; font-size:0.95em;"></div>
+</div>
+
+<script>
+(function(){
+  const btn = document.getElementById('feedbackBtn');
+  const input = document.getElementById('feedbackFile');
+  const result = document.getElementById('feedbackResult');
+  const downloadBtn = document.getElementById('downloadFeedbackBtn');
+
+  let lastFeedbackData = null;
+
+  btn.addEventListener('click', async () => {
+    const file = input.files[0];
+    if (!file) return alert('Choose a CSV first.');
+    const fd = new FormData();
+    fd.append('file', file);
+
+    result.innerHTML = '<div class="muted">Generating feedback...</div>';
+    btn.disabled = true;
+    downloadBtn.style.display = "none";
+
+    try {
+      const resp = await fetch('http://127.0.0.1:8000/character-feedback', { method: 'POST', body: fd });
+      if (!resp.ok) throw new Error(await resp.text());
+      const data = await resp.json();
+      lastFeedbackData = data;
+
+      // Display feedback
+      let html = `<p><strong>${data.overall_feedback}</strong></p>`;
+      html += `<table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead><tr style="border-bottom:1px solid #333;">
+          <th style="padding:8px;">Character</th>
+          <th style="padding:8px;">Avg Sentiment</th>
+          <th style="padding:8px;">Lines</th>
+          <th style="padding:8px;">Suggestion</th>
+        </tr></thead><tbody>`;
+
+      for (const row of data.suggestions) {
+        html += `<tr style="border-bottom:1px solid #222; vertical-align:top;">
+          <td style="padding:8px; font-weight:600;">${row.character}</td>
+          <td style="padding:8px;">${row.avg_sentiment}</td>
+          <td style="padding:8px;">${row.total_lines}</td>
+          <td style="padding:8px; max-width:600px; white-space:normal; word-wrap:break-word;">${row.development_suggestion}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+      result.innerHTML = html;
+
+      downloadBtn.style.display = "inline-block";
+    } catch (e) {
+      result.innerHTML = `<div class="error">${e.message}</div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Download CSV file
+  downloadBtn.addEventListener('click', () => {
+    if (!lastFeedbackData) return;
+    const rows = lastFeedbackData.suggestions;
+    if (!rows || !rows.length) return alert('No feedback to download.');
+    const headers = Object.keys(rows[0]);
+    const csv = [
+      headers.join(","),
+      ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? "")).join(","))
+    ].join("\\n");
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'character_feedback.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+})();
+</script>
+
+    <script>
+    (function() {
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      const analysisFileInput = document.getElementById('analysisFile');
+      const analysisResult = document.getElementById('analysisResult');
+
+        // helper to make JSON summary human-readable
+  function summaryToText(summary) {
+    if (!summary) return '';
+
+    const lines = [];
+    if (summary.script_name) lines.push(`Script name: ${summary.script_name}`);
+    if (summary.num_scenes !== undefined) lines.push(`Number of scenes: ${summary.num_scenes}`);
+    if (summary.num_dialogues !== undefined) lines.push(`Number of dialogues: ${summary.num_dialogues}`);
+
+    if (summary.top_characters && Object.keys(summary.top_characters).length) {
+      lines.push('Top characters:');
+      for (const [name, count] of Object.entries(summary.top_characters)) {
+        lines.push(`  • ${name} — ${count} line${count === 1 ? '' : 's'}`);
+      }
+    }
+
+    return lines.join('\n');
+  }
+
+
+      analyzeBtn.addEventListener('click', async () => {
+        const f = analysisFileInput.files[0];
+        if (!f) {
+          analysisResult.innerHTML = '<div class="error">Select a .txt or .pdf script first.</div>';
+          return;
+        }
+
+        // client-side guard (5 MB)
+        const MAX_BYTES = 5 * 1024 * 1024;
+        if (f.size > MAX_BYTES) {
+          analysisResult.innerHTML = `<div class="error">File too large (${(f.size/1024/1024).toFixed(2)} MB). Max 5 MB.</div>`;
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append('file', f);
+
+        analysisResult.innerHTML = '<div class="muted">Analyzing... (this can take a while for long scripts)</div>';
+        analyzeBtn.disabled = true;
+      
+        try {
+          
+          const resp = await fetch('http://127.0.0.1:8000/analyze-script', {
+            method: 'POST',
+            body: fd
+          });
+
+          if (!resp.ok) {
+            let errText = resp.statusText;
+            try { const j = await resp.json(); errText = j.detail || JSON.stringify(j); } catch(e){}
+            analysisResult.innerHTML = `<div class="error">Error: ${escapeHtml(errText)}</div>`;
+            return;
+          }
+
+          const data = await resp.json();
+          let csv_url = data.csv_url || data.csv_path || null;
+          if (!csv_url && data.csv_path) {
+            csv_url = data.csv_path.replace(/^\.?\/?outputs\//, '/outputs/');
+            if (location.origin && csv_url.startsWith('/')) {
+                csv_url = location.origin + csv_url;
+            }
+          }
+          if (!csv_url) {
+            analysisResult.innerHTML = '<div class="error">No CSV returned by server.</div>';
+            return;
+          }
+
+          const textSummary = summaryToText(data.summary || {});
+          analysisResult.innerHTML = `
+          <div style="margin-bottom:8px;">
+          Analysis done. <a href="${csv_url}" target="_blank" rel="noopener" download>Download CSV</a>
+          </div>
+          <pre style="max-height:240px; overflow:auto; background:#0f0f0f; color:#ddd; padding:10px; border-radius:6px;">${escapeHtml(textSummary)}</pre>
+          `;
+
+        } catch (e) {
+          analysisResult.innerHTML = `<div class="error">Request failed: ${escapeHtml(e.message)}</div>`;
+        } finally {
+          analyzeBtn.disabled = false;
+        }
+      });
+      
+
+      function escapeHtml(unsafe) {
+        if (!unsafe && unsafe !== 0) return '';
+        return String(unsafe)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+    })();
+    </script>
+
+
+    <div class="card" id="emotion-detection">
+  <h2>Emotion Detection</h2>
+  <p>Upload your analyzed CSV (from Script Analysis) to generate emotion visualization graphs.</p>
+
+  <input type="file" id="emotionFile" accept=".csv">
+  <button id="emotionBtn">Generate Emotion Graphs</button>
+  <div id="emotionResult" style="margin-top:12px;"></div>
+</div>
+
+<script>
+(function() {
+  const btn = document.getElementById('emotionBtn');
+  const input = document.getElementById('emotionFile');
+  const result = document.getElementById('emotionResult');
+
+  btn.addEventListener('click', async () => {
+    const f = input.files[0];
+    if (!f) {
+      result.innerHTML = '<div class="error">Please upload a CSV file (from script analysis).</div>';
+      return;
+    }
+
+    if (!f.name.toLowerCase().endsWith('.csv')) {
+      result.innerHTML = '<div class="error">Only .csv files are supported.</div>';
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append('file', f);
+
+    result.innerHTML = '<div class="muted">Generating emotion graphs...</div>';
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch('http://127.0.0.1:8000/emotion-graphs', { method: 'POST', body: fd });
+      if (!resp.ok) {
+        const err = await resp.text();
+        throw new Error(err);
+      }
+
+      const data = await resp.json();
+      if (!data.plots || data.plots.length === 0) {
+        result.innerHTML = '<div class="muted">No plots were generated for this file.</div>';
+        return;
+      }
+
+      let html = `<div style="margin-bottom:8px;">Generated ${data.num_plots} emotion plots for <b>${data.script_name}</b>.</div>`;
+      html += '<div id="plotsContainer" style="display:flex; flex-wrap:wrap; gap:12px;">';
+
+      data.plots.forEach(url => {
+        html += `<div style="max-width:420px; min-width:220px;">
+                   <img src="${url}" alt="Emotion Plot" style="width:100%; border-radius:6px; border:1px solid #333;"/>
+                 </div>`;
+      });
+
+      html += '</div>';
+      result.innerHTML = html;
+    } catch (e) {
+      result.innerHTML = `<div class="error">Error: ${e.message}</div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+ 
+
+
+  </div>
+
+  <script>
+    const uploadBtn = document.getElementById('uploadBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const fileInput = document.getElementById('fileInput');
+    const resultDiv = document.getElementById('result');
+    let enhancedScript = [];
+
+    uploadBtn.addEventListener('click', async () => {
+      if (!fileInput.files.length) {
+        alert('Please select a .txt file first.');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+
+      resultDiv.innerHTML = 'Processing...';
+      downloadBtn.style.display = "none";
+
+      try {
+        const response = await fetch('http://127.0.0.1:8000/enhance-file', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          resultDiv.innerHTML = 'Error: ' + response.statusText;
+          return;
+        }
+
+        const data = await response.json();
+        const lines = data.enhanced_dialogue;
+        enhancedScript = lines;
+
+        resultDiv.innerHTML = '';
+        lines.forEach(line => {
+          const p = document.createElement('div');
+          p.className = 'line';
+          p.textContent = line;
+          resultDiv.appendChild(p);
+        });
+
+        downloadBtn.style.display = "inline-block";
+      } catch (err) {
+        resultDiv.innerHTML = 'Error: ' + err.message;
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (enhancedScript.length === 0) return;
+
+      const content = enhancedScript.join("\n");
+      const blob = new Blob([content], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "enhanced_script.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // --- Location Suggestion Feature (file upload) ---
+    const locUploadBtn = document.getElementById('locUploadBtn');
+    const locFileInput = document.getElementById('locFileInput');
+    const suggestionsContainer = document.getElementById('suggestions-container');
+
+    locUploadBtn.addEventListener('click', async () => {
+      if (!locFileInput.files.length) {
+        alert('Please select a .txt script file first.');
+        return;
+      }
+
+      const file = locFileInput.files[0];
+
+      // Basic client-side validation: small sanity check
+      if (!file.name.toLowerCase().endsWith('.txt')) {
+        suggestionsContainer.innerHTML = '<div class="error">Only .txt files are supported. Please convert your script to plain text.</div>';
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      suggestionsContainer.innerHTML = '<div class="muted">Analyzing your script and finding location matches... (this may take a few seconds)</div>';
+      locUploadBtn.disabled = true;
+      locUploadBtn.textContent = 'Analyzing...';
+
+      try {
+        // POST the file to backend endpoint that accepts UploadFile
+        const resp = await fetch('http://127.0.0.1:8000/suggest-locations', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!resp.ok) {
+          const txt = await resp.text();
+          throw new Error('Server error: ' + resp.status + ' — ' + txt);
+        }
+
+        const data = await resp.json();
+
+        // Expected: { suggestions: [ { location: "Goa", description: "beach, party scene", scenes: ["Scene 3"] }, ... ] }
+        suggestionsContainer.innerHTML = '';
+
+        if (!data.suggestions || data.suggestions.length === 0) {
+          suggestionsContainer.innerHTML = '<div class="muted">No matching locations found for this script.</div>';
+          return;
+        }
+
+        data.suggestions.forEach(loc => {
+          const card = document.createElement('div');
+          card.className = 'suggestion-card';
+          const scenes = loc.scenes && loc.scenes.length ? `<p><strong>Scenes:</strong> ${loc.scenes.join(', ')}</p>` : '';
+          card.innerHTML = `
+            <h3>${escapeHtml(loc.location || 'Unknown')}</h3>
+            <p>${escapeHtml(loc.description || '')}</p>
+            ${scenes}
+          `;
+          suggestionsContainer.appendChild(card);
+        });
+
+      } catch (err) {
+        suggestionsContainer.innerHTML = `<div class="error">Error fetching suggestions: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        locUploadBtn.disabled = false;
+        locUploadBtn.textContent = 'Suggest Locations';
+      }
+    });
+
+    // Small utility to avoid simple HTML injection in inserted content
+    function escapeHtml(unsafe) {
+      if (!unsafe && unsafe !== 0) return '';
+      return String(unsafe)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+   <div class="nav">
+    <div class="nav-inner">
+
+      <div class="nav-right">Script → Color Palette</div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="container">
+    <div class="hero">
+      <h1 class="h1">Script → Color Palette</h1>
+      <div class="tagline">Drop a script (.txt), get a 5-color palette based on mentions + emotion tone.</div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: input -->
+      <section class="card">
+        <h2 class="card-title">Input</h2>
+        <div class="row">
+          <input type="file" id="file" accept=".txt" />
+          <button id="analyze">Analyze</button>
+          <button id="demo" class="btn-ghost">Demo text</button>
+        </div>
+        <textarea id="text" placeholder="Paste your movie script text here…"></textarea>
+        <div class="sub">We scan named color words and a tiny emotion lexicon, blend a tone color, then add tonal variants to complete 5 swatches.</div>
+      </section>
+
+      <!-- Right: palette -->
+      <section class="card">
+        <h2 class="card-title">Palette</h2>
+        <div class="row" style="gap:10px;margin-bottom:6px">
+          <button id="copyHexes" class="btn-ghost">Copy HEX</button>
+          <button id="dlJSON" class="btn-ghost">Download JSON</button>
+          <button id="dlPNG" class="btn-ghost">Download PNG</button>
+        </div>
+        <div class="palette-grid" id="palette"></div>
+        <div class="kvs" id="details"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="footer">
+    Built for fast visual decisions. Click a swatch to copy its HEX. JSON/PNG downloads are generated locally.
+  </div>
+
+<script>
+/* ---------- Core data ---------- */
+const CSS_COLORS = {
+  black:"#000000",white:"#FFFFFF",red:"#FF0000",lime:"#00FF00",blue:"#0000FF",yellow:"#FFFF00",
+  cyan:"#00FFFF",aqua:"#00FFFF",magenta:"#FF00FF",fuchsia:"#FF00FF",silver:"#C0C0C0",gray:"#808080",grey:"#808080",
+  maroon:"#800000",olive:"#808000",green:"#008000",purple:"#800080",teal:"#008080",navy:"#000080",
+  aliceblue:"#F0F8FF",antiquewhite:"#FAEBD7",beige:"#F5F5DC",bisque:"#FFE4C4",blanchedalmond:"#FFEBCD",
+  blueviolet:"#8A2BE2",brown:"#A52A2A",burlywood:"#DEB887",cadetblue:"#5F9EA0",chartreuse:"#7FFF00",
+  chocolate:"#D2691E",coral:"#FF7F50",cornflowerblue:"#6495ED",cornsilk:"#FFF8DC",crimson:"#DC143C",
+  darkblue:"#00008B",darkcyan:"#008B8B",darkgoldenrod:"#B8860B",darkgray:"#A9A9A9",darkgreen:"#006400",
+  darkkhaki:"#BDB76B",darkmagenta:"#8B008B",darkolivegreen:"#556B2F",darkorange:"#FF8C00",darkorchid:"#9932CC",
+  darkred:"#8B0000",darksalmon:"#E9967A",darkseagreen:"#8FBC8F",darkslateblue:"#483D8B",darkslategray:"#2F4F4F",
+  darkturquoise:"#00CED1",darkviolet:"#9400D3",deeppink:"#FF1493",deepskyblue:"#00BFFF",dimgray:"#696969",
+  dodgerblue:"#1E90FF",firebrick:"#B22222",floralwhite:"#FFFAF0",forestgreen:"#228B22",gainsboro:"#DCDCDC",
+  ghostwhite:"#F8F8FF",gold:"#FFD700",goldenrod:"#DAA520",greenyellow:"#ADFF2F",honeydew:"#F0FFF0",
+  hotpink:"#FF69B4",indianred:"#CD5C5C",indigo:"#4B0082",ivory:"#FFFFF0",khaki:"#F0E68C",lavender:"#E6E6FA",
+  lavenderblush:"#FFF0F5",lawngreen:"#7CFC00",lemonchiffon:"#FFFACD",lightblue:"#ADD8E6",
+  lightcoral:"#F08080",lightcyan:"#E0FFFF",lightgoldenrodyellow:"#FAFAD2",lightgray:"#D3D3D3",lightgreen:"#90EE90",
+  lightpink:"#FFB6C1",lightsalmon:"#FFA07A",lightseagreen:"#20B2AA",lightskyblue:"#87CEFA",lightslategray:"#778899",
+  lightsteelblue:"#B0C4DE",lightyellow:"#FFFFE0",limegreen:"#32CD32",linen:"#FAF0E6",mediumaquamarine:"#66CDAA",
+  mediumblue:"#0000CD",mediumorchid:"#BA55D3",mediumpurple:"#9370DB",mediumseagreen:"#3CB371",
+  mediumslateblue:"#7B68EE",mediumspringgreen:"#00FA9A",mediumturquoise:"#48D1CC",mediumvioletred:"#C71585",
+  midnightblue:"#191970",mintcream:"#F5FFFA",mistyrose:"#FFE4E1",moccasin:"#FFE4B5",navajowhite:"#FFDEAD",
+  oldlace:"#FDF5E6",olivedrab:"#6B8E23",orange:"#FFA500",orangered:"#FF4500",orchid:"#DA70D6",
+  palegoldenrod:"#EEE8AA",palegreen:"#98FB98",paleturquoise:"#AFEEEE",palevioletred:"#DB7093",papayawhip:"#FFEFD5",
+  peachpuff:"#FFDAB9",peru:"#CD853F",pink:"#FFC0CB",plum:"#DDA0DD",powderblue:"#B0E0E6",rosybrown:"#BC8F8F",
+  royalblue:"#4169E1",saddlebrown:"#8B4513",salmon:"#FA8072",sandybrown:"#F4A460",seagreen:"#2E8B57",seashell:"#FFF5EE",
+  sienna:"#A0522D",skyblue:"#87CEEB",slateblue:"#6A5ACD",slategray:"#708090",snow:"#FFFAFA",
+  springgreen:"#00FF7F",steelblue:"#4682B4",tan:"#D2B48C",thistle:"#D8BFD8",tomato:"#FF6347",
+  turquoise:"#40E0D0",violet:"#EE82EE",wheat:"#F5DEB3",whitesmoke:"#F5F5F5",yellowgreen:"#9ACD32"
+};
+const EMOTION_COLORS = {
+  joy:"#F7C948", sadness:"#4C6EF5", anger:"#E03131", fear:"#495057",
+  surprise:"#15AABF", disgust:"#2B8A3E", trust:"#82C91E", anticipation:"#FD7E14"
+};
+const EMOTION_LEXICON = {
+  joy:["happy","joy","delight","smile","laugh","love","cheer","bliss","ecstatic","glad","relief"],
+  sadness:["sad","cry","tears","grief","sorrow","lonely","despair","mourn","heartbroken","gloom"],
+  anger:["angry","rage","furious","shout","yell","hate","resent","spite","wrath","irritated"],
+  fear:["fear","scared","afraid","terror","panic","tremble","horror","dread","anxious","nervous"],
+  surprise:["surprise","startled","astonished","sudden","shock","unexpected","gasp","stunned"],
+  disgust:["disgust","nausea","revolt","gross","filthy","stink","repulse","abhorrent","detest"],
+  trust:["trust","faith","secure","safe","reliable","depend","certain","assure","confidence"],
+  anticipation:["anticipate","await","eager","hope","expect","tense","foresee","suspense","yearn"]
+};
+
+/* ---------- Helpers ---------- */
+const hexToRgb = h => {h=h.replace("#",""); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const rgbToHex = ([r,g,b]) => "#"+[r,g,b].map(v=>v.toString(16).padStart(2,"0").toUpperCase()).join("");
+const clamp = (v,lo,hi)=> Math.max(lo, Math.min(hi,v));
+const adjust = (hex,f)=>{ let [r,g,b]=hexToRgb(hex); return rgbToHex([clamp(Math.round(r*f),0,255),clamp(Math.round(g*f),0,255),clamp(Math.round(b*f),0,255)]) };
+function mix(weighted){
+  if(!weighted.length) return "#808080";
+  let total = weighted.reduce((s,[,w])=>s+w,0) || 1;
+  let r=0,g=0,b=0;
+  for(const [hex,w] of weighted){ const [rr,gg,bb]=hexToRgb(hex); r+=rr*w; g+=gg*w; b+=bb*w; }
+  return rgbToHex([Math.round(r/total),Math.round(g/total),Math.round(b/total)]);
+}
+function extractColors(text){
+  const words = text.toLowerCase().match(/[a-zA-Z]+/g) || [];
+  const counts = new Map();
+  for(const w of words){ if(CSS_COLORS[w]) counts.set(w,(counts.get(w)||0)+1); }
+  return counts;
+}
+function emotionCounts(text){
+  const words = text.toLowerCase().match(/[a-zA-Z]+/g) || [];
+  const set = new Set(words), out = {};
+  for(const [emo,lex] of Object.entries(EMOTION_LEXICON)){ out[emo]=lex.reduce((a,w)=>a+(set.has(w)?1:0),0); }
+  return out;
+}
+function computePalette(text, topN=3){
+  const colorCounts = extractColors(text);
+  const emo = emotionCounts(text);
+  const top = [...colorCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,topN).map(([name])=>CSS_COLORS[name]);
+  const weights = Object.entries(emo).filter(([,c])=>c>0).map(([k,c])=>[EMOTION_COLORS[k],c]);
+  const blended = weights.length ? mix(weights) : mix(Object.values(EMOTION_COLORS).map(h=>[h,1]));
+  const lighter = adjust(blended,1.25), darker = adjust(blended,0.78);
+  const palette = [];
+  for(const hex of [...top, blended, lighter, darker]) if(hex && !palette.includes(hex)) palette.push(hex);
+  while(palette.length<5) palette.push(adjust(blended,0.9+0.05*palette.length));
+  return {palette:palette.slice(0,5), colorCounts, emo, blended};
+}
+
+/* ---------- UI rendering ---------- */
+function renderPalette(list){
+  const el = document.getElementById("palette"); el.innerHTML = "";
+  for(const hex of list){
+    const d = document.createElement("div");
+    d.className = "swatch"; d.style.background = hex;
+    d.innerHTML = `<div class="hex">${hex}</div><div class="copied">Copied</div>`;
+    d.addEventListener("click", async () => {
+      try{ await navigator.clipboard.writeText(hex); d.querySelector(".copied").style.display="block";
+           setTimeout(()=>d.querySelector(".copied").style.display="none", 700); }catch{}
+    })
+    el.appendChild(d);
+  }
+}
+
+function renderDetails(res){
+  const det = document.getElementById("details");
+  const top = [...res.colorCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k} (${v})`).join(", ") || "—";
+  const emoRows = Object.entries(res.emo).map(([k,v])=> `<div>${k}</div><div>${v}</div>`).join("");
+  det.innerHTML = `
+    <div>Mentioned colors (top)</div><div>${top}</div>
+    <div>Blended tone</div><div><code>${res.blended}</code></div>
+    <div>Palette</div><div><code>${res.palette.join("  ")}</code></div>
+    <div>Emotion counts</div><div class="kvs">${emoRows}</div>`;
+}
+
+/* ---------- Downloads ---------- */
+function download(filename, content, mime){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+}
+
+function paletteToPNG(hexes, cb){
+  const w = 1100, h = 260, sw = (w-60)/hexes.length;
+  const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111"; ctx.fillRect(0,0,w,h);
+  hexes.forEach((hex,i)=>{
+    const x = 30 + i*sw; const y = 40;
+    // card
+    ctx.fillStyle = hex; roundRect(ctx, x, y, sw-20, 150, 16, true);
+    // label
+    ctx.fillStyle = "rgba(0,0,0,0.55)"; roundRect(ctx, x+14, y+110, 90, 28, 8, true);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 14px Menlo, monospace"; ctx.fillText(hex, x+22, y+129);
+  });
+  canvas.toBlob(b => cb(b), "image/png");
+
+  function roundRect(ctx, x, y, w, h, r, fill){
+    ctx.beginPath();
+    ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+    ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+    ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
+    if(fill) ctx.fill();
+  }
+}
+
+/* ---------- Wire up ---------- */
+let lastResult = null;
+
+document.getElementById("analyze").addEventListener("click", ()=>{
+  const text = document.getElementById("text").value || "";
+  lastResult = computePalette(text, 3);
+  renderPalette(lastResult.palette);
+  renderDetails(lastResult);
+});
+
+document.getElementById("demo").addEventListener("click", ()=>{
+  const sample = `She waits under a pale blue sky, heart racing with fear and a spark of hope.
+  The door bursts open—unexpected, shocking—and he appears, angry yet relieved.
+  Red lights flood the corridor. He laughs, she cries; trust fractures, then mends.
+  The city smells of smoke and filth, but dawn breaks in gold.`;
+  document.getElementById("text").value = sample;
+});
+
+document.getElementById("file").addEventListener("change", (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { document.getElementById("text").value = ev.target.result; };
+  reader.readAsText(file);
+});
+
+document.getElementById("copyHexes").addEventListener("click", async ()=>{
+  if(!lastResult) return;
+  try{ await navigator.clipboard.writeText(lastResult.palette.join(" ")); }catch{}
+});
+
+document.getElementById("dlJSON").addEventListener("click", ()=>{
+  if(!lastResult) return;
+  const payload = {
+    palette: lastResult.palette,
+    blended_tone: lastResult.blended,
+    mentioned_colors_top: [...lastResult.colorCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3),
+    emotion_counts: lastResult.emo
+  };
+  download("palette.json", JSON.stringify(payload,null,2), "application/json");
+});
+
+document.getElementById("dlPNG").addEventListener("click", ()=>{
+  if(!lastResult) return;
+  paletteToPNG(lastResult.palette, blob => download("palette.png", blob, "image/png"));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+fastapi
+uvicorn
+python-multipart
+spacy
+pandas
+vaderSentiment
+uvicorn[standard]
+transformers
+torch            # or pip install 'torch==<suitable-build>' per your environment
+sentencepiece
+plotly
+networkx
+seaborn
+matplotlib
+PyPDF2
+textblob
+numpy
+scikit-learn

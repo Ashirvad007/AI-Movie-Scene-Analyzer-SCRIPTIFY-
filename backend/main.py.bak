@@ -1,0 +1,129 @@
+
+from fastapi import FastAPI, UploadFile, File, Request, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+import subprocess
+from .analyzer import suggest_locations
+from typing import Optional
+import shutil
+from analyze_script import analyze_script_file
+import uuid, os
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+app = FastAPI()
+app.mount("/outputs", StaticFiles(directory="outputs"), name="outputs")
+# Enable CORS so the frontend can call this API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # For testing, allow all origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Function to call Ollama for enhancement
+def enhance_text_with_ollama(input_text: str) -> str:
+    prompt = (
+        "Enhance this movie dialogue for grammar, clarity, and readability. "
+        "Do NOT add new lines or new characters. "
+        "Return the output strictly in the format: CHARACTER: dialogue line\n\n"
+        f"{input_text}"
+    )
+    try:
+        result = subprocess.run(
+            ["ollama", "run", "mistral:latest"],
+            input=prompt,
+            capture_output=True,
+            text=True
+        )
+        if result.returncode == 0:
+            return result.stdout.strip()
+        else:
+            return f"Ollama failed. stderr: {result.stderr}, stdout: {result.stdout}"
+    except Exception as e:
+        return f"Exception: {str(e)}"
+
+# Endpoint to upload a text file
+@app.post("/enhance-file")
+async def enhance_file(file: UploadFile = File(...)):
+    contents = await file.read()
+    dialogue = contents.decode("utf-8")
+
+    enhanced_dialogue = enhance_text_with_ollama(dialogue)
+
+    # Split by newline and remove empty lines
+    dialogue_lines = [line.strip() for line in enhanced_dialogue.split("\n") if line.strip()]
+
+    return {"enhanced_dialogue": dialogue_lines}
+
+# --------------------------------------------
+# 🎥 2. Location Suggestion Endpoint
+# (accepts multipart file OR JSON { "script": "..." })
+# --------------------------------------------
+
+@app.post("/suggest-locations")
+async def get_suggestions(request: Request, file: Optional[UploadFile] = File(None)):
+    """
+    Accepts either:
+      - multipart form upload (file field name 'file') -> preferred for frontend
+      - or JSON body: {"script": "text..."}
+    Returns: {"suggestions": [ {location, description, scenes, tier}, ... ]}
+    """
+    # 1) If a file is provided in form-data (preferred)
+    if file is not None:
+        try:
+            contents = await file.read()
+            script_text = contents.decode("utf-8", errors="ignore")
+        except Exception as e:
+            logger.exception("Failed to read uploaded file for suggestions")
+            raise HTTPException(status_code=400, detail=f"Could not read uploaded file: {e}")
+    else:
+        # 2) Try JSON payload
+        try:
+            payload = await request.json()
+            script_text = payload.get("script", "")
+        except Exception:
+            raise HTTPException(status_code=400, detail="No file uploaded and body is not valid JSON with 'script' key.")
+
+    if not script_text or len(script_text.strip()) < 20:
+        raise HTTPException(status_code=400, detail="Script is empty or too short to analyze.")
+
+    # Call analyzer (returns list of suggestion dicts)
+    try:
+        suggestions = suggest_locations(script_text)
+    except Exception as e:
+        logger.exception("Analyzer failed")
+        raise HTTPException(status_code=500, detail="Internal analyzer error")
+
+    return {"suggestions": suggestions}
+
+
+# backend/main.py  (append or integrate)
+
+UPLOAD_DIR = "./uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+@app.post("/analyze-script")
+async def analyze_script_endpoint(file: UploadFile = File(...)):
+    # only accept txt/pdf
+    filename = file.filename
+    if not filename or not (filename.lower().endswith(".txt") or filename.lower().endswith(".pdf")):
+        raise HTTPException(status_code=400, detail="Only .txt or .pdf script files are supported.")
+
+    # generate safe path
+    uid = uuid.uuid4().hex
+    local_path = os.path.join(UPLOAD_DIR, f"{uid}_{os.path.basename(filename)}")
+    try:
+        with open(local_path, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save uploaded file: {e}")
+
+    try:
+        csv_path, summary = analyze_script_file(local_path)
+    except Exception as e:
+        # log server-side
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {e}")
+
+    # return JSON with summary and a link to download CSV via a separate endpoint
+    return JSONResponse({"csv_path": csv_path, "summary": summary})

@@ -1,0 +1,10 @@
+[
+  { "keyword": "beach", "location": "Goa", "description": "Perfect for tropical or party scenes by the sea." },
+  { "keyword": "forest", "location": "Wayanad, Kerala", "description": "Dense green forests ideal for mystery or adventure sequences." },
+  { "keyword": "palace", "location": "Jaipur, Rajasthan", "description": "Regal palaces for royal or historical stories." },
+  { "keyword": "mountain", "location": "Manali, Himachal Pradesh", "description": "Snowy peaks great for romantic or travel scenes." },
+  { "keyword": "city", "location": "Mumbai, Maharashtra", "description": "Bustling urban vibe — fits modern or dramatic stories." },
+  { "keyword": "desert", "location": "Jaisalmer, Rajasthan", "description": "Golden sands and forts perfect for action or historical films." },
+  { "keyword": "temple", "location": "Varanasi, Uttar Pradesh", "description": "Spiritual and traditional setting by the Ganges." },
+  { "keyword": "hill", "location": "Ooty, Tamil Nadu", "description": "Beautiful hill station perfect for light-hearted or romantic films." }
+]
